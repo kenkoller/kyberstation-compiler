@@ -1,0 +1,20 @@
+kyberstation-compiler
+
+build.sh, .github/workflows/build.yml and patches/llvm-wasi-close-errno.patch
+are based on https://github.com/pmnmalo/clang-arm (commit
+cd958d8a2156b8419f269bcef7e76fc28d8ee11a), Apache License 2.0 with LLVM
+exceptions, which is based on https://github.com/YoWASP/clang, Copyright
+Catherine "whitequark", Apache License 2.0.
+
+Changed here: only clang and lld are built, without ARM libraries and without
+the other LLVM tools; four versions with different settings; WebAssembly's
+extended constants are left out so that older browsers can run it; the
+downloaded toolkits are checked against fingerprints; no npm package. The patch
+is unchanged.
+
+shell/ and test/ were written for this project.
+
+The finished compiler contains LLVM, clang and lld (Apache License 2.0 with LLVM
+exceptions) from https://github.com/YoWASP/llvm-project and parts of wasi-libc,
+libc++ and compiler-rt from https://github.com/WebAssembly/wasi-sdk under their
+own licenses.

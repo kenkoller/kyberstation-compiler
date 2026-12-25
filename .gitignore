@@ -1,0 +1,10 @@
+llvm-src/
+native-build/
+wasi-build-*/
+wasi-sdk-*/
+binaryen-*/
+headers/
+out/
+*.tar.gz
+*.log
+Toolchain-*.cmake
