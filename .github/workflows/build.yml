@@ -70,10 +70,22 @@ jobs:
           path: ~/.cache/ccache
           key: wasi-${{ matrix.version }}-${{ github.run_id }}
           restore-keys: wasi-${{ matrix.version }}-
+      # The fast versions are joined in one go, which probably takes more memory
+      # than the machine has: twice it was shut down there without a word.
+      - name: More memory
+        run: |
+          free=$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)
+          sudo fallocate -l "$((free > 45 ? 24 : 10))G" /mnt/more-memory
+          sudo chmod 600 /mnt/more-memory
+          sudo mkswap /mnt/more-memory > /dev/null
+          sudo swapon /mnt/more-memory
+          free -g; df -h / /mnt
       - name: clang and lld for the web
         timeout-minutes: 335
         run: |
           ccache --max-size=2G -z > /dev/null
+          while sleep 60; do echo "$(free -m | awk '/Mem/{m=$3} /Swap/{s=$3} END{print "memory " m " MB, swap " s " MB"}') $(tail -c 300 wasi.log 2>/dev/null | grep -o '\[[0-9]*/[0-9]*\]' | tail -1)"; done &
+          trap "kill $!" EXIT
           ./build.sh wasi ${{ matrix.version }} > wasi.log 2>&1 || { tail -80 wasi.log; exit 1; }
           tail -4 wasi.log
           ccache -s | tail -5
